@@ -1,0 +1,145 @@
+{
+  "name": "twindow",
+  "displayName": "twindow",
+  "description": "find duplicated tailwindcss class",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "twindow.scanProject",
+        "title": "Twindow: 프로젝트 전체 스캔",
+        "icon": "$(search)"
+      },
+      {
+        "command": "twindow.clearResults",
+        "title": "Twindow: 결과 초기화",
+        "icon": "$(clear-all)"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "twindowDuplicates",
+          "name": "Twindow Duplicates",
+          "icon": "$(symbol-color)"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "twindow.scanProject",
+          "when": "view == twindowDuplicates",
+          "group": "navigation"
+        },
+        {
+          "command": "twindow.clearResults",
+          "when": "view == twindowDuplicates",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Twindow",
+      "properties": {
+        "twindow.detectionMode": {
+          "type": "string",
+          "enum": [
+            "exact",
+            "set",
+            "partial"
+          ],
+          "enumDescriptions": [
+            "완전히 동일한 문자열 (순서 포함)",
+            "클래스 집합이 동일한 경우 (순서 무관)",
+            "일정 비율 이상 겹치는 경우 (부분 중복)"
+          ],
+          "default": "set",
+          "description": "중복 감지 기준 모드"
+        },
+        "twindow.partialThreshold": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1,
+          "default": 0.8,
+          "description": "partial 모드 최소 Jaccard 유사도 (0.0 ~ 1.0)"
+        },
+        "twindow.minClassCount": {
+          "type": "number",
+          "minimum": 1,
+          "default": 2,
+          "description": "중복으로 감지할 최소 클래스 수"
+        },
+        "twindow.includePatterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/*.{tsx,jsx,vue,html,ts,js}"
+          ],
+          "description": "스캔 대상 파일 glob 패턴"
+        },
+        "twindow.excludePatterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/node_modules/**",
+            "**/dist/**",
+            "**/.next/**",
+            "**/build/**"
+          ],
+          "description": "스캔 제외 파일 glob 패턴"
+        },
+        "twindow.autoScanOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "파일 저장 시 자동으로 현재 파일 재스캔"
+        },
+        "twindow.minOccurrenceCount": {
+          "type": "number",
+          "minimum": 2,
+          "default": 2,
+          "description": "몇 곳 이상 중복될 때 표시할지"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "npm run check-types && npm run lint && node esbuild.js",
+    "watch": "npm-run-all -p watch:*",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "package": "npm run check-types && npm run lint && node esbuild.js --production",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.115.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "22.x",
+    "typescript-eslint": "^8.56.1",
+    "eslint": "^9.39.3",
+    "esbuild": "^0.27.3",
+    "npm-run-all": "^4.1.5",
+    "typescript": "^5.9.3",
+    "@vscode/test-cli": "^0.0.12",
+    "@vscode/test-electron": "^2.5.2"
+  },
+  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
+}

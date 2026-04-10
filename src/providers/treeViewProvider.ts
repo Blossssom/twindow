@@ -1,0 +1,131 @@
+import * as vscode from "vscode";
+import * as path from "path";
+import { DuplicateGroup, ClassOccurrence } from "../analyzer/duplicateDetector";
+
+export type TreeNode = GroupNode | OccurrenceNode | EmptyNode;
+
+export class GroupNode extends vscode.TreeItem {
+  constructor(
+    public readonly group: DuplicateGroup,
+    public readonly index: number,
+  ) {
+    const label = truncateKey(group.key, 50);
+    super(label, vscode.TreeItemCollapsibleState.Collapsed);
+
+    this.description = `${group.occurrences.length}곳 ${modeTag(group.mode, group.similarity)}`;
+    this.tooltip = new vscode.MarkdownString(
+      `**중복 클래스 패턴**\n\`\`\`\n${group.key}\n\`\`\`\n\n` +
+        `- 감지 모드: \`${group.mode}\`\n` +
+        (group.similarity !== undefined
+          ? `- 유사도: \`${(group.similarity * 100).toFixed(0)}%\`\n`
+          : "") +
+        `- 출현 횟수: ${group.occurrences.length}곳`,
+    );
+    this.iconPath = new vscode.ThemeIcon(
+      "symbol-color",
+      new vscode.ThemeColor("charts.yellow"),
+    );
+    this.contextValue = "duplicateGroup";
+  }
+}
+
+export class OccurrenceNode extends vscode.TreeItem {
+  constructor(
+    public readonly occurrence: ClassOccurrence,
+    public readonly groupIndex: number,
+  ) {
+    const fileName = path.basename(occurrence.fileUri.fsPath);
+    const line = occurrence.range.start.line + 1;
+    super(fileName, vscode.TreeItemCollapsibleState.None);
+
+    this.description = `:${line}`;
+    this.tooltip = `${vscode.workspace.asRelativePath(occurrence.fileUri)}:${line}`;
+    this.resourceUri = occurrence.fileUri;
+    this.iconPath = new vscode.ThemeIcon("go-to-file");
+    this.contextValue = "duplicateOccurrence";
+
+    this.command = {
+      command: "twindow.goToOccurrence",
+      title: "위치로 이동",
+      arguments: [occurrence],
+    };
+  }
+}
+
+export class EmptyNode extends vscode.TreeItem {
+  constructor(message: string) {
+    super(message, vscode.TreeItemCollapsibleState.None);
+    this.iconPath = new vscode.ThemeIcon("check");
+    this.contextValue = "emptyNode";
+  }
+}
+
+export class DuplicateTreeProvider implements vscode.TreeDataProvider<TreeNode> {
+  private _onDidChangeTreeData = new vscode.EventEmitter<
+    TreeNode | undefined
+  >();
+  readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
+
+  private groups: DuplicateGroup[] = [];
+  private statusMessage = "스캔하려면 🔍 버튼을 누르세요";
+
+  setGroups(groups: DuplicateGroup[], message?: string) {
+    this.groups = groups;
+    if (message) {
+      this.statusMessage = message;
+    }
+    this._onDidChangeTreeData.fire(undefined);
+  }
+
+  setMessage(message: string) {
+    this.statusMessage = message;
+    this.groups = [];
+    this._onDidChangeTreeData.fire(undefined);
+  }
+
+  clear() {
+    this.setMessage("스캔하려면 🔍 버튼을 누르세요");
+  }
+
+  getTreeItem(element: TreeNode): vscode.TreeItem {
+    return element;
+  }
+
+  getChildren(element?: TreeNode): TreeNode[] {
+    if (!element) {
+      if (this.groups.length === 0) {
+        return [new EmptyNode(this.statusMessage)];
+      }
+      return this.groups.map((g, i) => new GroupNode(g, i));
+    }
+
+    if (element instanceof GroupNode) {
+      return element.group.occurrences.map(
+        (occ) => new OccurrenceNode(occ, element.index),
+      );
+    }
+
+    return [];
+  }
+}
+
+function modeTag(mode: string, similarity?: number): string {
+  switch (mode) {
+    case "exact":
+      return "[exact]";
+    case "set":
+      return "[set]";
+    case "partial":
+      return `[partial ${similarity !== undefined ? (similarity * 100).toFixed(0) + "%" : ""}]`;
+    default:
+      return "";
+  }
+}
+
+function truncateKey(key: string, maxLen: number): string {
+  if (key.length <= maxLen) {
+    return key;
+  }
+
+  return key.slice(0, maxLen - 1) + "…";
+}
