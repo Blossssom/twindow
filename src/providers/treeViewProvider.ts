@@ -2,7 +2,31 @@ import * as vscode from "vscode";
 import * as path from "path";
 import { DuplicateGroup, ClassOccurrence } from "../analyzer/duplicateDetector";
 
-export type TreeNode = GroupNode | OccurrenceNode | EmptyNode;
+export type TreeNode = FilterNode | GroupNode | OccurrenceNode | EmptyNode;
+
+export class FilterNode extends vscode.TreeItem {
+  constructor(
+    public readonly label: string,
+    public readonly value: number,
+    public readonly isActive: boolean,
+    public readonly filterType: "minOccurrenceCount" | "minClassCount",
+  ) {
+    super(label, vscode.TreeItemCollapsibleState.None);
+
+    this.description = isActive ? "✓" : "";
+    this.iconPath = new vscode.ThemeIcon(
+      isActive ? "circle-filled" : "circle-outline",
+      isActive ? new vscode.ThemeColor("charts.blue") : undefined,
+    );
+
+    this.command = {
+      command: "twindow.setFilter",
+      title: "change filter",
+      arguments: [filterType, value],
+    };
+    this.contextValue = "filterNode";
+  }
+}
 
 export class GroupNode extends vscode.TreeItem {
   constructor(
@@ -68,6 +92,7 @@ export class DuplicateTreeProvider implements vscode.TreeDataProvider<TreeNode> 
 
   private groups: DuplicateGroup[] = [];
   private statusMessage = "스캔하려면 🔍 버튼을 누르세요";
+  private currentOccurrenceCount: number = 2;
 
   setGroups(groups: DuplicateGroup[], message?: string) {
     this.groups = groups;
@@ -83,6 +108,11 @@ export class DuplicateTreeProvider implements vscode.TreeDataProvider<TreeNode> 
     this._onDidChangeTreeData.fire(undefined);
   }
 
+  setCurrentOccurrenceCount(value: number) {
+    this.currentOccurrenceCount = value;
+    this._onDidChangeTreeData.fire(undefined);
+  }
+
   clear() {
     this.setMessage("스캔하려면 🔍 버튼을 누르세요");
   }
@@ -93,10 +123,34 @@ export class DuplicateTreeProvider implements vscode.TreeDataProvider<TreeNode> 
 
   getChildren(element?: TreeNode): TreeNode[] {
     if (!element) {
+      const filterNodes = [
+        new FilterNode(
+          "more than 2",
+          2,
+          this.currentOccurrenceCount === 2,
+          "minOccurrenceCount",
+        ),
+        new FilterNode(
+          "more than 3",
+          3,
+          this.currentOccurrenceCount === 3,
+          "minOccurrenceCount",
+        ),
+        new FilterNode(
+          "more than 5",
+          5,
+          this.currentOccurrenceCount === 5,
+          "minOccurrenceCount",
+        ),
+      ];
+
       if (this.groups.length === 0) {
-        return [new EmptyNode(this.statusMessage)];
+        return [...filterNodes, new EmptyNode(this.statusMessage)];
       }
-      return this.groups.map((g, i) => new GroupNode(g, i));
+      return [
+        ...filterNodes,
+        ...this.groups.map((g, i) => new GroupNode(g, i)),
+      ];
     }
 
     if (element instanceof GroupNode) {

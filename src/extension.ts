@@ -78,6 +78,18 @@ export function activate(context: vscode.ExtensionContext) {
     ),
   );
 
+  context.subscriptions.push(
+    vscode.commands.registerCommand(
+      "twindow.setFilter",
+      (filterType: "minOccurrenceCount" | "minClassCount", value: number) => {
+        const config = vscode.workspace.getConfiguration("twindow");
+        config.update(filterType, value, vscode.ConfigurationTarget.Workspace);
+        treeProvider.setCurrentOccurrenceCount(value);
+        refreshView(treeProvider, getConfig());
+      },
+    ),
+  );
+
   // 파일 저장 시 자동 재스캔
   context.subscriptions.push(
     vscode.workspace.onDidSaveTextDocument(async (doc) => {
