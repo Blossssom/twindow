@@ -36,14 +36,14 @@ export class GroupNode extends vscode.TreeItem {
     const label = truncateKey(group.key, 50);
     super(label, vscode.TreeItemCollapsibleState.Collapsed);
 
-    this.description = `${group.occurrences.length}곳 ${modeTag(group.mode, group.similarity)}`;
+    this.description = `${group.occurrences.length} place ${modeTag(group.mode, group.similarity)}`;
     this.tooltip = new vscode.MarkdownString(
-      `**중복 클래스 패턴**\n\`\`\`\n${group.key}\n\`\`\`\n\n` +
-        `- 감지 모드: \`${group.mode}\`\n` +
+      `**Duplicate Class Patterns**\n\`\`\`\n${group.key}\n\`\`\`\n\n` +
+        `- Sensing mode: \`${group.mode}\`\n` +
         (group.similarity !== undefined
-          ? `- 유사도: \`${(group.similarity * 100).toFixed(0)}%\`\n`
+          ? `- similarity: \`${(group.similarity * 100).toFixed(0)}%\`\n`
           : "") +
-        `- 출현 횟수: ${group.occurrences.length}곳`,
+        `- Number of appearances: ${group.occurrences.length}place`,
     );
     this.iconPath = new vscode.ThemeIcon(
       "symbol-color",
@@ -91,7 +91,7 @@ export class DuplicateTreeProvider implements vscode.TreeDataProvider<TreeNode> 
   readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
 
   private groups: DuplicateGroup[] = [];
-  private statusMessage = "스캔하려면 🔍 버튼을 누르세요";
+  private statusMessage = "Press the 🔍 button to scan";
   private currentOccurrenceCount: number = 2;
 
   setGroups(groups: DuplicateGroup[], message?: string) {
@@ -114,7 +114,7 @@ export class DuplicateTreeProvider implements vscode.TreeDataProvider<TreeNode> 
   }
 
   clear() {
-    this.setMessage("스캔하려면 🔍 버튼을 누르세요");
+    this.setMessage("Press the 🔍 button to scan");
   }
 
   getTreeItem(element: TreeNode): vscode.TreeItem {

@@ -1,26 +1,40 @@
 {
   "name": "twindow",
   "displayName": "twindow",
-  "description": "find duplicated tailwindcss class",
+  "description": "Detect and highlight duplicate Tailwind CSS class combinations",
   "version": "0.0.1",
+  "publisher": "Blossssom",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Blossssom/twindow"
+  },
+  "keywords": [
+    "tailwind",
+    "tailwindcss",
+    "duplicate",
+    "css",
+    "class"
+  ],
   "engines": {
     "vscode": "^1.85.0"
   },
   "categories": [
+    "Linters",
     "Other"
   ],
+  "icon": "assets/icon.png",
   "activationEvents": [],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
       {
         "command": "twindow.scanProject",
-        "title": "Twindow: 프로젝트 전체 스캔",
+        "title": "Twindow: Scan the entire project",
         "icon": "$(search)"
       },
       {
         "command": "twindow.clearResults",
-        "title": "Twindow: 결과 초기화",
+        "title": "Twindow: Initialize Results",
         "icon": "$(clear-all)"
       }
     ],
@@ -58,25 +72,25 @@
             "partial"
           ],
           "enumDescriptions": [
-            "완전히 동일한 문자열 (순서 포함)",
-            "클래스 집합이 동일한 경우 (순서 무관)",
-            "일정 비율 이상 겹치는 경우 (부분 중복)"
+            "Completely identical string (including order)",
+            "If the set of classes is the same (no order)",
+            "Over a certain percentage overlap (partial overlap)"
           ],
           "default": "set",
-          "description": "중복 감지 기준 모드"
+          "description": "Redundant detection reference mode"
         },
         "twindow.partialThreshold": {
           "type": "number",
           "minimum": 0.1,
           "maximum": 1,
           "default": 0.8,
-          "description": "partial 모드 최소 Jaccard 유사도 (0.0 ~ 1.0)"
+          "description": "Partial mode minimum Jaccard similarity (0.0 to 1.0)"
         },
         "twindow.minClassCount": {
           "type": "number",
           "minimum": 1,
           "default": 2,
-          "description": "중복으로 감지할 최소 클래스 수"
+          "description": "Minimum number of classes to detect as duplicate"
         },
         "twindow.includePatterns": {
           "type": "array",
@@ -86,7 +100,7 @@
           "default": [
             "**/*.{tsx,jsx,vue,html,ts,js}"
           ],
-          "description": "스캔 대상 파일 glob 패턴"
+          "description": "Scan target file glob pattern"
         },
         "twindow.excludePatterns": {
           "type": "array",
@@ -99,18 +113,18 @@
             "**/.next/**",
             "**/build/**"
           ],
-          "description": "스캔 제외 파일 glob 패턴"
+          "description": "Scan Excluded File glob Pattern"
         },
         "twindow.autoScanOnSave": {
           "type": "boolean",
           "default": true,
-          "description": "파일 저장 시 자동으로 현재 파일 재스캔"
+          "description": "Automatically rescan current files when saving files"
         },
         "twindow.minOccurrenceCount": {
           "type": "number",
           "minimum": 2,
           "default": 2,
-          "description": "몇 곳 이상 중복될 때 표시할지"
+          "description": "How many places do I want to show when they overlap"
         }
       }
     }

@@ -44,7 +44,7 @@ export function activate(context: vscode.ExtensionContext) {
           refreshView(treeProvider, config);
 
           vscode.window.showInformationMessage(
-            `Twindow: ${result.scannedFileCount}개 파일 스캔 완료 (${result.durationMs}ms)`,
+            `Twindow: Scan ${result.scannedFileCount} files complete (${result.durationMs}ms)`,
           );
         },
       );
@@ -237,12 +237,15 @@ function refreshView(provider: DuplicateTreeProvider, config: ExtensionConfig) {
   const groups = detectDuplicates(projectOccurrences, config);
 
   if (groups.length === 0) {
-    provider.setGroups([], "중복 클래스 없음");
+    provider.setGroups([], "No duplicate classes");
   } else {
     const fileCount = new Set(
       groups.flatMap((g) => g.occurrences.map((o) => o.fileUri.fsPath)),
     ).size;
-    provider.setGroups(groups, `${groups.length}개 패턴 / ${fileCount}개 파일`);
+    provider.setGroups(
+      groups,
+      `${groups.length} patterns / ${fileCount} files`,
+    );
   }
 }
 
