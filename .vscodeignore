@@ -7,6 +7,8 @@ src/**
 .yarnrc
 esbuild.js
 vsc-extension-quickstart.md
+.github/
+npm-debug.log
 **/tsconfig.json
 **/eslint.config.mjs
 **/*.map
